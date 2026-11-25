@@ -12,17 +12,7 @@ import {
   Play as PlayIcon,
 } from 'lucide-react';
 
-type FormatoVideo =
-  | 'vertical'
-  | 'horizontal'
-  | 'quadrado';
-
-type VideoConfig = {
-  titulo: string;
-  wistiaId: string;
-  formato: FormatoVideo;
-  aspectRatio: string;
-};
+import { videosPromocionais } from '../dados/videosPromocionais';
 
 type WistiaVideoApi = {
   time: () => number;
@@ -65,102 +55,6 @@ type WistiaWindow = {
 
 const SEGUNDOS_ANTES_DO_FIM =
   7;
-
-const videosPromocionais:
-  Record<string, VideoConfig> = {
-    'crianca-noite': {
-      titulo:
-        'Criança durante a noite',
-
-      wistiaId:
-        'bc1abxofrt',
-
-      formato:
-        'vertical',
-
-      aspectRatio:
-        '9/16',
-    },
-
-    'morena-tiktok': {
-      titulo:
-        'Morena TikTok',
-
-      wistiaId:
-        'waaunlm911',
-
-      formato:
-        'vertical',
-
-      aspectRatio:
-        '9/16',
-    },
-     'crianca-noite-sem-preco': {
-      titulo:
-        'Criança Noite sem Preço',
-
-      wistiaId:
-        'rxuqw4g4k8',
-
-      formato:
-        'vertical',
-
-      aspectRatio:
-        '9/16',
-    },
-
-    'japones-doente': {
-      titulo:
-        'Japonês doente',
-
-      wistiaId:
-        'efxptifhnp',
-
-      formato:
-        'vertical',
-
-      aspectRatio:
-        '9/16',
-    },
-
-    'medico-explica': {
-      titulo:
-        'Médico explica',
-
-      wistiaId:
-        '6a7aa410u4',
-
-      formato:
-        'horizontal',
-
-      aspectRatio:
-        '16/9',
-    },
-    'menina-dodoi': {
-      titulo: 'Menina dodói',
-      wistiaId: 'ha36zoi2eh',
-      formato: 'vertical',
-      aspectRatio: '9/16',
-    },
-    'medico-mit': {
-      titulo: 'Médico MIT',
-      wistiaId: '5u84jmbq6l',
-      formato: 'vertical',
-      aspectRatio: '9/16',
-    },
-    'senhor-centro': {
-      titulo: 'Senhor no centro',
-      wistiaId: 'uf8gz8gk83',
-      formato: 'vertical',
-      aspectRatio: '9/16',
-    },
-    'ruiva': {
-      titulo: 'Ruiva',
-      wistiaId: 'jrwvzo1guy',
-      formato: 'vertical',
-      aspectRatio: '9/16',
-    },
-  };
 
 export function Play() {
   const {
@@ -558,16 +452,16 @@ export function Play() {
             <button
               type="button"
               onClick={irParaOSite}
-              className="pointer-events-auto flex animate-pulse items-center gap-3 rounded-full bg-blue-600 px-7 py-3.5 text-lg font-bold text-white shadow-2xl transition hover:scale-105 hover:bg-blue-700"
+              className="pointer-events-auto flex animate-pulse items-center gap-3.5 rounded-full bg-blue-600 px-[2.1rem] py-[1.05rem] text-[1.35rem]/[2.1rem] font-bold text-white shadow-2xl transition hover:scale-105 hover:bg-blue-700"
             >
               <PlayIcon
-                size={24}
+                size={29}
                 fill="white"
               />
 
               Saiba mais
 
-              <ArrowRight className="h-6 w-6" />
+              <ArrowRight size={29} />
             </button>
           </div>
         )}
