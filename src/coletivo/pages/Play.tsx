@@ -136,6 +136,30 @@ const videosPromocionais:
       aspectRatio:
         '16/9',
     },
+    'menina-dodoi': {
+      titulo: 'Menina dodói',
+      wistiaId: 'ha36zoi2eh',
+      formato: 'vertical',
+      aspectRatio: '9/16',
+    },
+    'medico-mit': {
+      titulo: 'Médico MIT',
+      wistiaId: '5u84jmbq6l',
+      formato: 'vertical',
+      aspectRatio: '9/16',
+    },
+    'senhor-centro': {
+      titulo: 'Senhor no centro',
+      wistiaId: 'uf8gz8gk83',
+      formato: 'vertical',
+      aspectRatio: '9/16',
+    },
+    'ruiva': {
+      titulo: 'Ruiva',
+      wistiaId: 'jrwvzo1guy',
+      formato: 'vertical',
+      aspectRatio: '9/16',
+    },
   };
 
 export function Play() {

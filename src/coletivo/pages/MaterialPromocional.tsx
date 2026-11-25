@@ -39,7 +39,15 @@ const LINK_TEXTOS =
 const LINK_MATERIAL_IMPRESSO =
   'https://drive.google.com/drive/folders/1qkwIorYxgoIhFYFfrMfvq5y2ogrX8rlr?usp=drive_link';
 
-const VIDEOS_PROMOCIONAIS = [
+type VideoPromocional = {
+  slug: string;
+  titulo: string;
+  formato: string;
+  descricao?: string;
+  downloadUrl?: string;
+};
+
+const VIDEOS_PROMOCIONAIS: readonly VideoPromocional[] = [
   {
     slug: 'crianca-noite',
 
@@ -123,7 +131,27 @@ const VIDEOS_PROMOCIONAIS = [
     downloadUrl:
       'https://drive.google.com/uc?export=download&id=1Ntfir61CIPVm-3PO9KD1T14WH5hwIyTG',
   },
-] as const;
+  {
+    slug: 'menina-dodoi',
+    titulo: 'Menina dodói',
+    formato: 'Vertical',
+  },
+  {
+    slug: 'medico-mit',
+    titulo: 'Médico MIT',
+    formato: 'Vertical',
+  },
+  {
+    slug: 'senhor-centro',
+    titulo: 'Senhor no centro',
+    formato: 'Vertical',
+  },
+  {
+    slug: 'ruiva',
+    titulo: 'Ruiva',
+    formato: 'Vertical',
+  },
+];
 
 type ColaboradorSessao = {
   cod_colab?: string;
@@ -699,6 +727,7 @@ export function MaterialPromocional() {
           <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4">
             {VIDEOS_PROMOCIONAIS.map(
               (video) => {
+                const { downloadUrl } = video;
                 const linkVideo =
                   criarLinkVideo(
                     video.slug
@@ -726,9 +755,11 @@ export function MaterialPromocional() {
                     </div>
 
                     <div className="flex flex-1 flex-col p-5">
-                      <p className="text-sm leading-relaxed text-slate-600">
-                        {video.descricao}
-                      </p>
+                      {video.descricao && (
+                        <p className="text-sm leading-relaxed text-slate-600">
+                          {video.descricao}
+                        </p>
+                      )}
 
                       <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-3">
                         <p className="text-xs font-bold uppercase text-slate-500">
@@ -777,18 +808,20 @@ export function MaterialPromocional() {
                             : 'Copiar link do vídeo'}
                         </button>
 
-                        <button
-                          type="button"
-                          onClick={() =>
-                            baixarVideo(
-                              video.downloadUrl,
-                              video.titulo
-                            )
-                          }
-                          className="rounded-xl bg-blue-700 px-4 py-3 font-bold text-white hover:bg-blue-800"
-                        >
-                          Baixar vídeo
-                        </button>
+                        {downloadUrl && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              baixarVideo(
+                                downloadUrl,
+                                video.titulo
+                              )
+                            }
+                            className="rounded-xl bg-blue-700 px-4 py-3 font-bold text-white hover:bg-blue-800"
+                          >
+                            Baixar vídeo
+                          </button>
+                        )}
                       </div>
                     </div>
                   </article>
