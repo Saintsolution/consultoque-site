@@ -13,6 +13,15 @@ let browser;
   const requests = [];
   const errors = [];
   let statusDashboard = 200;
+  let codigoSessaoDashboard = false;
+  let sessaoInvalidaNaEdicao = false;
+  let tokenExpira = '2099-01-01T00:00:00Z';
+  const sessaoInvalida = {
+    sessao_valida: false,
+    sucesso: false,
+    codigo: 'SESSAO_INVALIDA',
+    mensagem: 'Sessão do associado inválida ou expirada.',
+  };
   let pago = true;
   let envelope = false;
   let pausarCpf = false;
@@ -37,17 +46,18 @@ let browser;
     let status = 200;
     switch (endpoint) {
       case 'associado-login':
-        data = { sucesso: true, autenticado: true, token_sessao: 'token-associado-sintetico', token_expira: '2099-01-01T00:00:00Z', cpf_assoc: body.cpf_assoc, nome_assoc: 'PESSOA SINTETICA' };
+        data = { sucesso: true, autenticado: true, token_sessao: 'token-associado-sintetico', token_expira: tokenExpira, cpf_assoc: body.cpf_assoc, nome_assoc: 'PESSOA SINTETICA' };
         break;
       case 'associado-dashboard':
         status = statusDashboard;
-        data = status === 200 ? (envelope ? [{ json: dashboard() }] : dashboard()) : { sucesso: false, autenticado: false };
+        data = codigoSessaoDashboard ? [{ json: sessaoInvalida }]
+          : status === 200 ? (envelope ? [{ json: dashboard() }] : dashboard()) : sessaoInvalida;
         break;
       case 'validar-cpf-cadastro':
         if (pausarCpf) await new Promise(resolve => { liberarCpf = resolve; });
         data = { sucesso: true, cpf_validado: true, cpf: body.cpf, nome: 'TITULAR NOVO SINTETICO', nascimento: '02/01/1990', consulta_id: 'consulta-sintetica' };
         break;
-      case 'associado-editar-dados': data = { sucesso: true }; break;
+      case 'associado-editar-dados': data = sessaoInvalidaNaEdicao ? sessaoInvalida : { sucesso: true }; break;
       case 'associado-incluir-titular':
         await new Promise(resolve => { liberarInclusao = resolve; });
         data = { sucesso: true, mensagem: 'Inclusão SIMULADA', valor: 11, vencimento: '30/10/2026', url_pagamento: 'https://example.invalid/inclusao' };
@@ -161,20 +171,88 @@ let browser;
   }
   fs.mkdirSync(artifacts, { recursive: true });
   await page.screenshot({ path: path.join(artifacts, 'consultoque-associado.png'), fullPage: true });
-  for (const status of [401, 403]) {
-    statusDashboard = status;
-    await page.getByRole('button', { name: 'Atualizar', exact: true }).click();
-    await page.waitForURL('**/associado');
+  const modalSessao = page.getByRole('dialog', { name: 'Sua sessão foi encerrada.' });
+  const avisoLogin = page.getByText('Sua sessão foi encerrada por segurança. Entre novamente para continuar.', { exact: true });
+  const verificarEncerramento = async (quantidadeEsperada) => {
+    await modalSessao.waitFor();
+    assert.equal(new URL(page.url()).pathname, '/associado/dashboard');
+    assert.equal(await modalSessao.getByRole('button').count(), 1);
+    assert.equal(await modalSessao.getByText('Por segurança, sua sessão de acesso não é mais válida. Para continuar utilizando o painel da ConsulToque, faça um novo login.', { exact: true }).isVisible(), true);
     assert.equal(await page.evaluate(() => sessionStorage.getItem('associado_token_sessao')), null);
     assert.equal(await page.evaluate(() => sessionStorage.getItem('associado_sessao')), null);
+
+    await page.keyboard.press('Escape');
+    await page.mouse.click(1, 1);
+    assert.equal(await modalSessao.isVisible(), true);
+    assert.equal(await page.evaluate(() => {
+      const atualizar = [...document.querySelectorAll('button')].find(botao => botao.textContent.trim() === 'Atualizar');
+      atualizar.focus();
+      return document.activeElement === atualizar;
+    }), false, 'O painel deve permanecer inerte');
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    assert.equal(requests.length, quantidadeEsperada, 'A sessão encerrada não deve originar novas chamadas');
+
+    await modalSessao.getByRole('button', { name: 'Entrar novamente', exact: true }).click();
+    await page.waitForURL('**/associado');
+    await avisoLogin.waitFor();
+    assert.equal(await avisoLogin.count(), 1);
+  };
+
+  pago = true;
+  for (const status of [401, 403, 200]) {
+    statusDashboard = status;
+    codigoSessaoDashboard = status === 200;
+    const quantidadeEsperada = requests.length + 1;
+    if (status === 401) {
+      await page.evaluate(() => {
+        document.dispatchEvent(new Event('visibilitychange'));
+        window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+      });
+    } else {
+      await page.getByRole('button', { name: 'Atualizar', exact: true }).click();
+    }
+    await verificarEncerramento(quantidadeEsperada);
+    await page.reload();
+    assert.equal(await avisoLogin.count(), 0, 'O aviso deve ser consumido uma única vez');
     statusDashboard = 200;
-    pago = true;
+    codigoSessaoDashboard = false;
     await login();
   }
+
+  sessaoInvalidaNaEdicao = true;
+  const quantidadeAntesDaEdicao = requests.length;
+  await page.getByRole('button', { name: 'Editar', exact: true }).click();
+  await page.locator('#edicao-email').fill('teste@example.invalid');
+  await page.locator('#edicao-telefone').fill('21911111111');
+  await page.getByRole('button', { name: 'Salvar alterações', exact: true }).click();
+  await verificarEncerramento(quantidadeAntesDaEdicao + 1);
+  sessaoInvalidaNaEdicao = false;
+
+  await page.clock.install({ time: new Date('2026-12-01T15:00:00Z') });
+  for (const evento of ['temporizador', 'retorno', 'recarga']) {
+    tokenExpira = new Date(await page.evaluate(() => Date.now()) + 60_000).toISOString();
+    await login();
+    const quantidadeEsperada = requests.length;
+    if (evento === 'temporizador') {
+      await page.clock.fastForward(60_001);
+    } else {
+      // Simula o relógio real avançando com os timers suspensos em segundo plano.
+      await page.clock.setSystemTime(new Date(tokenExpira));
+      if (evento === 'retorno') {
+        await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+      } else {
+        await page.reload();
+      }
+    }
+    await verificarEncerramento(quantidadeEsperada);
+  }
+
+  tokenExpira = '2099-01-01T00:00:00Z';
+  await login();
   await page.getByRole('button', { name: 'Sair', exact: true }).click();
   await page.waitForURL('**/associado');
   assert.equal(await page.evaluate(() => sessionStorage.getItem('associado_token_sessao')), null);
   assert.deepEqual(errors, []);
   fs.writeFileSync(path.join(artifacts, 'consultoque-associado-results.json'), JSON.stringify({ success: true, requests, errors }, null, 2));
-  console.log('PASS: associado — login, consulta, edição, bloqueio CPF, consulta atrasada, inclusão/boleto, exclusão, inadimplência, envelopes, 401/403, logout, 4 larguras. Integrações simuladas.');
+  console.log('PASS: associado — login, consulta, edição, bloqueio CPF, consulta atrasada, inclusão/boleto, exclusão, inadimplência, envelopes, 401/403, SESSAO_INVALIDA, modal bloqueante, expiração por relógio/retorno/recarga, logout, 4 larguras. Integrações simuladas.');
 })().catch(error => { console.error(error); process.exitCode = 1; }).finally(async () => { await browser?.close(); });

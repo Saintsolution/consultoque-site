@@ -36,3 +36,16 @@ Após autorização, incorporar a branch validada à `main` do repositório prin
 Se houver falha no frontend, restaurar o deploy anterior identificado no Netlify; depois alinhar o código Git por uma reversão revisada para que um novo deploy não reintroduza a falha. Restaurar o site não desfaz cadastros, contratos, pagamentos ou boletos no backend. Não executar comandos destrutivos para voltar a versão.
 
 Nenhum script de marketing foi adicionado. Nenhuma mudança financeira, de backend ou de produção foi feita nesta preparação.
+
+
+## Sessão do Dashboard Associado em 01/12/2026
+
+A publicação do React foi preparada sobre a `main` de produção no commit `cd08a3f`, com a correção isolada da Área do Associado. O projeto empresarial separado segue com seu processo de publicação.
+
+- O workflow publicado **Consultoque Empresas** devolve HTTP `401` com `codigo: SESSAO_INVALIDA` pelo webhook `associado-dashboard`. O frontend aceita o status ou o código. O login devolve `token_expira` e o frontend guarda a sessão no `sessionStorage` da aba.
+- Ao vencer o prazo ou receber uma recusa de sessão, o painel remove as chaves `associado_sessao` e `associado_token_sessao`, cancela chamadas autenticadas pendentes e apresenta **Sua sessão foi encerrada.** O modal bloqueia o painel e **Entrar novamente** leva a `/associado`.
+- O prazo também é verificado na recarga e no retorno à aba. O retorno ao painel faz uma consulta de revalidação. Eventos simultâneos compartilham a consulta em andamento. O token expira sem renovação automática.
+- A mudança se limita à sessão do associado. Os contratos dos endpoints e as regras de edição, inclusão, exclusão e cobrança foram preservados. Nenhum workflow foi alterado nesta publicação do React.
+- A regressão está em `tests/browser-associado.cjs` e usa fixtures do webhook. Em caso de reversão, reverta somente o commit da correção na `main` vigente.
+
+Validação na base de produção: typecheck, build, verificação de 130 funções e teste de navegador do associado sobre o build aprovados. A suíte geral teve 20 de 22 testes aprovados. As duas falhas de valores de parceiro e complemento (270 obtido, 300 esperado) foram reproduzidas no commit anterior `cd08a3f`.

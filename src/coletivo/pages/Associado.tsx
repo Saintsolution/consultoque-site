@@ -1,7 +1,8 @@
+import { AVISO_SESSAO_ENCERRADA, consumirAvisoSessaoAssociado, salvarSessaoAssociado } from '../auth/sessaoAssociado';
 import { retornoVisual } from '../../app/origemVisual';
 import { enviarIntegracao } from '@/services/http';
 import { Associado_ASSOCIADO_LOGIN_URL as ASSOCIADO_LOGIN_URL, Associado_ASSOCIADO_RECUPERAR_SENHA_URL as ASSOCIADO_RECUPERAR_SENHA_URL } from '@/services/endpoints';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
@@ -80,6 +81,11 @@ export default function Associado() {
   const [recovering, setRecovering] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const [sessaoEncerrada, setSessaoEncerrada] = useState(false);
+
+  useEffect(() => {
+    if (consumirAvisoSessaoAssociado()) setSessaoEncerrada(true);
+  }, []);
 
   async function handleRecoverPassword() {
     setError(null);
@@ -161,6 +167,7 @@ export default function Associado() {
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
+    setSessaoEncerrada(false);
     setError(null);
     setSuccess(null);
 
@@ -275,15 +282,7 @@ export default function Associado() {
             data.email_assoc,
         };
 
-        sessionStorage.setItem(
-          'associado_sessao',
-          JSON.stringify(sessao)
-        );
-
-        sessionStorage.setItem(
-          'associado_token_sessao',
-          data.token_sessao
-        );
+        salvarSessaoAssociado(sessao);
 
         /*
          * O n8n atualmente devolve:
@@ -436,6 +435,12 @@ export default function Associado() {
                 </div>
 
               </div>
+
+              {sessaoEncerrada && (
+                <div role="status" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-700">
+                  {AVISO_SESSAO_ENCERRADA}
+                </div>
+              )}
 
               {success && (
                 <div className="flex items-start gap-2 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-700">

@@ -1,6 +1,13 @@
+import {
+  desempacotarRespostaAssociado,
+  expiraEm,
+  lerSessaoAssociado,
+  limparSessaoAssociado,
+  respostaDeSessaoInvalida,
+} from '../auth/sessaoAssociado';
 import { enviarIntegracao } from '@/services/http';
 import { AssociadoDashboard_ASSOCIADO_DASHBOARD_URL as ASSOCIADO_DASHBOARD_URL, AssociadoDashboard_ASSOCIADO_EDITAR_DADOS_URL as ASSOCIADO_EDITAR_DADOS_URL, AssociadoDashboard_ASSOCIADO_INCLUIR_TITULAR_URL as ASSOCIADO_INCLUIR_TITULAR_URL, AssociadoDashboard_ASSOCIADO_EXCLUIR_TITULAR_URL as ASSOCIADO_EXCLUIR_TITULAR_URL } from '@/services/endpoints';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
@@ -38,18 +45,6 @@ import { consultarCpfTitular } from '@/lib/consultaCpf';
 
 
 
-
-const CHAVE_SESSAO = 'associado_sessao';
-const CHAVE_TOKEN = 'associado_token_sessao';
-
-type SessaoAssociado = {
-  token_sessao: string;
-  token_expira?: string;
-  tipo_usuario?: string;
-  cpf_assoc?: string;
-  nome_assoc?: string;
-  email_assoc?: string;
-};
 
 type DadosAssociado = {
   nome_assoc?: string;
@@ -330,37 +325,12 @@ function nomePlano(titular: Titular) {
   return codigo || 'Não informado';
 }
 
-function lerSessao(): SessaoAssociado | null {
-  try {
-    const salva = sessionStorage.getItem(CHAVE_SESSAO);
-    const tokenSeparado = sessionStorage.getItem(CHAVE_TOKEN);
-
-    if (!salva && !tokenSeparado) return null;
-
-    const dados = salva ? (JSON.parse(salva) as SessaoAssociado) : null;
-    const token = texto(dados?.token_sessao || tokenSeparado);
-
-    if (!token) return null;
-
-    return {
-      ...dados,
-      token_sessao: token,
-    };
-  } catch {
-    return null;
-  }
-}
-
-function limparSessao() {
-  sessionStorage.removeItem(CHAVE_SESSAO);
-  sessionStorage.removeItem(CHAVE_TOKEN);
-}
-
 export default function AssociadoDashboard() {
   const navigate = useNavigate();
-  const [sessao, setSessao] = useState<SessaoAssociado | null>(() =>
-    lerSessao()
-  );
+  const [sessao] = useState(lerSessaoAssociado);
+  const [sessaoEncerrada, setSessaoEncerrada] = useState(false);
+  const cicloSessao = useRef<AbortController | null>(null);
+  const consultaDashboard = useRef<Promise<void> | null>(null);
   const [resposta, setResposta] = useState<DashboardResponse | null>(null);
   const [carregando, setCarregando] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
@@ -403,73 +373,156 @@ export default function AssociadoDashboard() {
   );
 
 
-  const sair = useCallback(() => {
-    limparSessao();
-    navigate('/associado', { replace: true });
+  const encerrarSessao = useCallback((exibirAviso: boolean) => {
+    const ciclo = cicloSessao.current;
+    if (!ciclo || ciclo.signal.aborted) return;
+
+    ciclo.abort();
+    limparSessaoAssociado(exibirAviso);
+
+    if (exibirAviso) {
+      setSessaoEncerrada(true);
+    } else {
+      navigate('/associado', { replace: true });
+    }
   }, [navigate]);
 
-  const carregarDashboard = useCallback(async () => {
-    const sessaoAtual = lerSessao();
+  const verificarSessao = useCallback(() => {
+    if (!sessao || !cicloSessao.current || cicloSessao.current.signal.aborted) return false;
 
-    if (!sessaoAtual?.token_sessao) {
-      setSessao(null);
-      return;
+    const prazo = expiraEm(sessao);
+    if (prazo !== null && prazo <= Date.now()) {
+      encerrarSessao(true);
+      return false;
     }
+    return true;
+  }, [encerrarSessao, sessao]);
 
-    setSessao(sessaoAtual);
-    setCarregando(true);
-    setAviso(null);
+  const enviarRequisicaoAssociado = useCallback(async (url: string, opcoes: RequestInit) => {
+    const ciclo = cicloSessao.current;
+    if (!ciclo || !verificarSessao()) return null;
 
+    let response: Response;
     try {
-      const response = await enviarIntegracao(ASSOCIADO_DASHBOARD_URL, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Associado-Token': sessaoAtual.token_sessao,
-        },
-        body: JSON.stringify({
-          cpf_assoc: sessaoAtual.cpf_assoc,
-          token_sessao: sessaoAtual.token_sessao,
-        }),
-      });
-
-      if (response.status === 401 || response.status === 403) {
-        limparSessao();
-        navigate('/associado', { replace: true });
-        return;
-      }
-
-      if (!response.ok) {
-        throw new Error('O serviço do painel ainda não respondeu.');
-      }
-
-      const json: unknown = await response.json();
-      const primeiro = Array.isArray(json) ? json[0] : json;
-      const dados =
-        primeiro && typeof primeiro === 'object' && 'json' in primeiro
-          ? (primeiro as { json: DashboardResponse }).json
-          : (primeiro as DashboardResponse);
-
-      if (dados?.sucesso === false || dados?.autenticado === false) {
-        throw new Error(dados.mensagem || 'Não foi possível carregar o painel.');
-      }
-
-      setResposta(dados || {});
+      response = await enviarIntegracao(url, { ...opcoes, signal: ciclo.signal });
     } catch (erro) {
-      console.error('Erro ao carregar dashboard do associado:', erro);
-      setAviso(
-        erro instanceof Error
-          ? erro.message
-          : 'Não foi possível atualizar os dados agora.'
-      );
-    } finally {
-      setCarregando(false);
+      if (ciclo.signal.aborted) return null;
+      throw erro;
     }
-  }, [navigate]);
+    if (ciclo.signal.aborted) return null;
+
+    const aceitaCodigoNumerico = url === ASSOCIADO_INCLUIR_TITULAR_URL ||
+      url === ASSOCIADO_EXCLUIR_TITULAR_URL;
+    const recusaLegada = response.status === 403 && url !== ASSOCIADO_EDITAR_DADOS_URL;
+    const invalida = recusaLegada || await respostaDeSessaoInvalida(response, aceitaCodigoNumerico);
+    if (ciclo.signal.aborted || !verificarSessao()) return null;
+    if (invalida) {
+      encerrarSessao(true);
+      return null;
+    }
+    return response;
+  }, [encerrarSessao, verificarSessao]);
+
+  const carregarDashboard = useCallback(async (aposAlteracao = false) => {
+    if (!sessao || !verificarSessao()) return;
+    while (consultaDashboard.current) {
+      await consultaDashboard.current;
+      if (!aposAlteracao || !verificarSessao()) return;
+    }
+
+    const consulta = async () => {
+      setCarregando(true);
+      setAviso(null);
+
+      try {
+        const response = await enviarRequisicaoAssociado(ASSOCIADO_DASHBOARD_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Associado-Token': sessao.token_sessao,
+          },
+          body: JSON.stringify({
+            cpf_assoc: sessao.cpf_assoc,
+            token_sessao: sessao.token_sessao,
+          }),
+        });
+
+        if (!response) return;
+        if (!response.ok) {
+          throw new Error('O serviço do painel ainda não respondeu.');
+        }
+
+        const dados = desempacotarRespostaAssociado(await response.json()) as DashboardResponse;
+        if (dados?.sucesso === false || dados?.autenticado === false) {
+          throw new Error(dados.mensagem || 'Não foi possível carregar o painel.');
+        }
+
+        if (verificarSessao()) setResposta(dados || {});
+      } catch (erro) {
+        if (!verificarSessao()) return;
+        console.error('Erro ao carregar dashboard do associado:', erro);
+        setAviso(
+          erro instanceof Error
+            ? erro.message
+            : 'Não foi possível atualizar os dados agora.'
+        );
+      } finally {
+        setCarregando(false);
+      }
+    };
+
+    const pendente = consulta();
+    consultaDashboard.current = pendente;
+    try {
+      await pendente;
+    } finally {
+      if (consultaDashboard.current === pendente) consultaDashboard.current = null;
+    }
+  }, [enviarRequisicaoAssociado, sessao, verificarSessao]);
 
   useEffect(() => {
+    if (!sessao) return;
+
+    const ciclo = new AbortController();
+    cicloSessao.current = ciclo;
+    let temporizador: number | undefined;
+
+    function verificarPrazo() {
+      window.clearTimeout(temporizador);
+      if (!sessao || !verificarSessao()) return;
+
+      const prazo = expiraEm(sessao);
+      if (prazo !== null) {
+        temporizador = window.setTimeout(verificarPrazo, Math.min(
+          Math.max(0, prazo - Date.now()),
+          2_147_483_647
+        ));
+      }
+    }
+
+    function revalidarAoVoltar() {
+      if (document.visibilityState !== 'visible') return;
+      verificarPrazo();
+      void carregarDashboard();
+    }
+
+    function aoRestaurarPagina(evento: PageTransitionEvent) {
+      if (evento.persisted) revalidarAoVoltar();
+    }
+
+    verificarPrazo();
     void carregarDashboard();
-  }, [carregarDashboard]);
+    document.addEventListener('visibilitychange', revalidarAoVoltar);
+    window.addEventListener('pageshow', aoRestaurarPagina);
+
+    return () => {
+      ciclo.abort();
+      consultaDashboard.current = null;
+      window.clearTimeout(temporizador);
+      document.removeEventListener('visibilitychange', revalidarAoVoltar);
+      window.removeEventListener('pageshow', aoRestaurarPagina);
+    };
+  }, [carregarDashboard, sessao, verificarSessao]);
 
   const associado = useMemo<DadosAssociado>(() => {
     const recebido =
@@ -622,7 +675,7 @@ async function salvarEdicao() {
   setSalvandoEdicao(true);
 
   try {
-    const response = await enviarIntegracao(
+    const response = await enviarRequisicaoAssociado(
       ASSOCIADO_EDITAR_DADOS_URL,
       {
         method: 'POST',
@@ -649,6 +702,8 @@ async function salvarEdicao() {
       }
     );
 
+    if (!response) return;
+
     let data: EditarDadosResponse = {};
 
     try {
@@ -671,7 +726,7 @@ async function salvarEdicao() {
     setEdicao(null);
     setErroEdicao(null);
 
-    await carregarDashboard();
+    await carregarDashboard(true);
   } catch (erro) {
     console.error(
       'Erro ao editar dados:',
@@ -780,7 +835,7 @@ async function solicitarInclusao() {
   setSalvandoInclusao(true);
 
   try {
-    const response = await enviarIntegracao(ASSOCIADO_INCLUIR_TITULAR_URL, {
+    const response = await enviarRequisicaoAssociado(ASSOCIADO_INCLUIR_TITULAR_URL, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -796,11 +851,7 @@ async function solicitarInclusao() {
       }),
     });
 
-    if (response.status === 401 || response.status === 403) {
-      limparSessao();
-      navigate('/associado', { replace: true });
-      return;
-    }
+    if (!response) return;
 
     const bruto: unknown = await response.json().catch(() => ({}));
     const primeiro = Array.isArray(bruto) ? bruto[0] : bruto;
@@ -847,7 +898,7 @@ async function confirmarExclusao() {
   setExcluindoTitular(true);
 
   try {
-    const response = await enviarIntegracao(ASSOCIADO_EXCLUIR_TITULAR_URL, {
+    const response = await enviarRequisicaoAssociado(ASSOCIADO_EXCLUIR_TITULAR_URL, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -858,11 +909,7 @@ async function confirmarExclusao() {
       }),
     });
 
-    if (response.status === 401 || response.status === 403) {
-      limparSessao();
-      navigate('/associado', { replace: true });
-      return;
-    }
+    if (!response) return;
 
     const bruto: unknown = await response.json().catch(() => ({}));
     const primeiro = Array.isArray(bruto) ? bruto[0] : bruto;
@@ -875,7 +922,7 @@ async function confirmarExclusao() {
     }
 
     setTitularExclusao(null);
-    await carregarDashboard();
+    await carregarDashboard(true);
   } catch (erro) {
     console.error('Erro ao excluir titular:', erro);
     setErroExclusao(
@@ -962,7 +1009,7 @@ async function confirmarExclusao() {
     );
   }
 
-  if (carregando && !resposta) {
+  if (carregando && !resposta && !sessaoEncerrada) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-slate-50 px-5">
         <div className="text-center">
@@ -977,6 +1024,9 @@ async function confirmarExclusao() {
 
   return (
     <main className="min-h-screen bg-slate-50 text-slate-900">
+      {sessaoEncerrada && (
+        <ModalSessaoEncerrada entrarNovamente={() => navigate('/associado', { replace: true })} />
+      )}
       <style>{`
         .dashboard-print {
           display: none;
@@ -1044,7 +1094,7 @@ async function confirmarExclusao() {
 
               <button
                 type="button"
-                onClick={sair}
+                onClick={() => encerrarSessao(false)}
                 className="inline-flex items-center gap-2 rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700"
               >
                 <LogOut className="h-4 w-4" />
@@ -2266,6 +2316,41 @@ function Linha({ label, valor, icone, forte }: LinhaProps) {
         {vazio ? 'Não informado' : valor}
       </dd>
     </div>
+  );
+}
+
+function ModalSessaoEncerrada({ entrarNovamente }: { entrarNovamente: () => void }) {
+  const dialogo = useRef<HTMLDialogElement>(null);
+
+  useLayoutEffect(() => {
+    const elemento = dialogo.current;
+    elemento?.showModal();
+    return () => elemento?.close();
+  }, []);
+
+  return (
+    <dialog
+      ref={dialogo}
+      aria-labelledby="sessao-encerrada-titulo"
+      aria-describedby="sessao-encerrada-descricao"
+      onCancel={evento => evento.preventDefault()}
+      className="fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-md rounded-3xl border border-emerald-100 bg-white p-6 text-slate-900 shadow-2xl backdrop:bg-slate-950/70 sm:p-8"
+    >
+      <ShieldCheck aria-hidden="true" className="mb-4 h-10 w-10 text-emerald-700" />
+      <h2 id="sessao-encerrada-titulo" className="text-2xl font-extrabold">
+        Sua sessão foi encerrada.
+      </h2>
+      <p id="sessao-encerrada-descricao" className="mt-3 text-sm leading-relaxed text-slate-600">
+        Por segurança, sua sessão de acesso não é mais válida. Para continuar utilizando o painel da ConsulToque, faça um novo login.
+      </p>
+      <button
+        type="button"
+        onClick={entrarNovamente}
+        className="mt-6 w-full rounded-xl bg-emerald-700 px-5 py-3 font-bold text-white hover:bg-emerald-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+      >
+        Entrar novamente
+      </button>
+    </dialog>
   );
 }
 
