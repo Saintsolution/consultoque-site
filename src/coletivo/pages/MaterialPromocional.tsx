@@ -52,11 +52,13 @@ const VIDEOS_PROMOCIONAIS: readonly VideoPromocional[] = [
     slug: 'kaike-show-leme',
     titulo: 'Kaike Show Leme',
     formato: 'Vertical',
+    descricao: 'Em um quiosque no Leme, Kaike conta como se sente ao usar a ConsulToque.',
   },
   {
     slug: 'kaike-samba-gurilandia',
     titulo: 'Kaike Samba Gurilândia',
     formato: 'Vertical',
+    descricao: 'Na Gurilândia, o jovem Kaike toca chocalho e fala sobre como é fácil usar a ConsulToque a qualquer hora.',
   },
   {
     slug: 'crianca-noite',
