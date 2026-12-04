@@ -23,14 +23,16 @@ function previasDosVideos(): Plugin {
       await mkdir(pasta, { recursive: true });
 
       for (const [slug, { miniatura }] of Object.entries(videosPromocionais)) {
-        const imagem = `https://embed-ssl.wistia.com/deliveries/${miniatura.arquivo}.jpg`;
+        const imagem = 'url' in miniatura
+          ? miniatura.url
+          : `https://embed-ssl.wistia.com/deliveries/${miniatura.arquivo}.jpg`;
+        const detalhesImagem = 'arquivo' in miniatura
+          ? `    <meta property="og:image:type" content="image/jpeg" />\n    <meta property="og:image:width" content="${miniatura.largura}" />\n    <meta property="og:image:height" content="${miniatura.altura}" />\n`
+          : '';
         const html = modelo.replace('</head>', `  <meta property="og:type" content="website" />
     <meta property="og:title" content="Assista ao vídeo" />
     <meta property="og:image" content="${imagem}" />
-    <meta property="og:image:type" content="image/jpeg" />
-    <meta property="og:image:width" content="${miniatura.largura}" />
-    <meta property="og:image:height" content="${miniatura.altura}" />
-    <meta name="twitter:card" content="summary_large_image" />
+${detalhesImagem}    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Assista ao vídeo" />
     <meta name="twitter:image" content="${imagem}" />
   </head>`);

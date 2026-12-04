@@ -49,6 +49,16 @@ type VideoPromocional = {
 
 const VIDEOS_PROMOCIONAIS: readonly VideoPromocional[] = [
   {
+    slug: 'kaike-show-leme',
+    titulo: 'Kaike Show Leme',
+    formato: 'Vertical',
+  },
+  {
+    slug: 'kaike-samba-gurilandia',
+    titulo: 'Kaike Samba Gurilândia',
+    formato: 'Vertical',
+  },
+  {
     slug: 'crianca-noite',
 
     titulo:

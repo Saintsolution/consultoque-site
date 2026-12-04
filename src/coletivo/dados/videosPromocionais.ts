@@ -8,10 +8,24 @@ type VideoConfig = {
   wistiaId: string;
   formato: FormatoVideo;
   aspectRatio: string;
-  miniatura: { arquivo: string; largura: number; altura: number };
+  miniatura: { arquivo: string; largura: number; altura: number } | { url: string };
 };
 
 export const videosPromocionais: Record<string, VideoConfig> = {
+  'kaike-show-leme': {
+    titulo: 'Kaike Show Leme',
+    wistiaId: 'wofkfzdgu3',
+    formato: 'vertical',
+    aspectRatio: '0.5642633228840125',
+    miniatura: { url: 'https://fast.wistia.com/embed/medias/wofkfzdgu3/swatch' },
+  },
+  'kaike-samba-gurilandia': {
+    titulo: 'Kaike Samba Gurilândia',
+    wistiaId: '5u0jcv3ysl',
+    formato: 'vertical',
+    aspectRatio: '0.5642633228840125',
+    miniatura: { url: 'https://fast.wistia.com/embed/medias/5u0jcv3ysl/swatch' },
+  },
   'crianca-noite': {
     titulo: 'Criança durante a noite',
     wistiaId: 'bc1abxofrt',
