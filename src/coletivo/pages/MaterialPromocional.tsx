@@ -147,21 +147,25 @@ const VIDEOS_PROMOCIONAIS: readonly VideoPromocional[] = [
     slug: 'menina-dodoi',
     titulo: 'Menina dodói',
     formato: 'Vertical',
+    descricao: 'Uma menina está doente e sua irmã liga para a mãe pedindo ajuda. Ela resolve a situação com a ConsulToque.',
   },
   {
     slug: 'medico-mit',
     titulo: 'Médico MIT',
     formato: 'Vertical',
+    descricao: 'Um médico explica o índice de sucesso da telemedicina com resultados de pesquisas do MIT.',
   },
   {
     slug: 'senhor-centro',
     titulo: 'Senhor no centro',
     formato: 'Vertical',
+    descricao: 'Caminhando pelo Centro do Rio, um senhor fala sobre as facilidades da telemedicina.',
   },
   {
     slug: 'ruiva',
     titulo: 'Ruiva',
     formato: 'Vertical',
+    descricao: 'Uma jovem ruiva conta como foi fácil usar a ConsulToque.',
   },
 ];
 
