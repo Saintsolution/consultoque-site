@@ -29,7 +29,7 @@ export function Hero() {
 
         <div className="mx-auto flex max-w-2xl flex-col justify-center gap-6 md:flex-row">
           <a
-            href={linkFormulario}
+            data-cta="home_hero_contratar_individual" href={linkFormulario}
             className="flex flex-col items-center justify-center rounded-3xl border-b-4 border-green-700 bg-[#22C55E] px-8 py-4 text-white shadow-[0_10px_20px_rgba(0,0,0,0.2)] transition-all hover:scale-105 hover:bg-[#16a34a]"
           >
             <span className="text-xs font-bold uppercase tracking-widest">
@@ -50,7 +50,7 @@ export function Hero() {
           </a>
 
           <a
-            href={linkFormulario}
+            data-cta="home_hero_contratar_familiar" href={linkFormulario}
             className="flex flex-col items-center justify-center rounded-3xl border-b-4 border-gray-200 bg-white px-8 py-4 text-[#22C55E] shadow-[0_10px_20px_rgba(0,0,0,0.2)] transition-all hover:scale-105 hover:bg-gray-100"
           >
             <span className="text-xs font-bold uppercase tracking-widest">

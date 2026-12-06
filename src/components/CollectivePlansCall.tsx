@@ -26,7 +26,7 @@ export function CollectivePlansCall() {
         </p>
 
         <a
-          href={parceiro ? comOrigemVisual(linkComercial('/contratar', parceiro, parceiro.codigo), 'home') : URL_PLANOS_COLETIVOS}
+          data-cta="home_chamada_coletivo" href={parceiro ? comOrigemVisual(linkComercial('/contratar', parceiro, parceiro.codigo), 'home') : URL_PLANOS_COLETIVOS}
           className="inline-flex items-center justify-center rounded-full bg-white px-10 py-4 text-lg font-black text-blue-700 shadow-xl transition-all duration-300 hover:scale-105 hover:bg-blue-50 active:scale-95"
         >
           SAIBA MAIS

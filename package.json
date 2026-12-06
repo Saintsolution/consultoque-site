@@ -10,7 +10,9 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
     "test": "node scripts/check-contracts.mjs && node scripts/test-local.mjs",
-    "test:browser": "node tests/browser-local.cjs && node tests/browser-associado.cjs"
+    "test:browser": "node tests/browser-local.cjs && node tests/browser-associado.cjs",
+    "test:measurement:browser": "node tests/browser-measurement.cjs",
+    "test:hotmart:browser": "node tests/browser-hotmart.cjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.4",

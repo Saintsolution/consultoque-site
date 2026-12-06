@@ -83,7 +83,7 @@ export function SejaAfiliado() {
 
         <div className="mt-10">
           <a
-            href={URL_CADASTRO_COLABORADOR}
+            data-cta="afiliado_topo_cadastro" href={URL_CADASTRO_COLABORADOR}
             onClick={abrirCadastro}
             className="inline-flex transform items-center justify-center rounded-full border-b-4 border-green-800 bg-[#22C55E] px-14 py-6 text-xl font-black text-white shadow-[0_18px_40px_rgba(0,0,0,0.35)] transition-all duration-300 hover:scale-105 hover:bg-[#16a34a] active:scale-95 md:px-20 md:text-2xl"
           >
@@ -178,7 +178,7 @@ export function SejaAfiliado() {
         </p>
 
         <a
-          href={URL_CADASTRO_COLABORADOR}
+          data-cta="afiliado_final_cadastro" href={URL_CADASTRO_COLABORADOR}
           onClick={abrirCadastro}
           className="inline-block rounded-full bg-white px-16 py-6 text-2xl font-black text-green-700 shadow-2xl transition-transform hover:scale-105"
         >

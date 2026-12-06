@@ -1,3 +1,4 @@
+import { Measurement } from '../measurement/Measurement';
 import { ContextoParceiro } from './ContextoParceiro';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -102,8 +103,9 @@ export function ReferenciaComercial({ children }: { children: ReactNode }) {
       </div>
     </main>;
   }
+  const paginaParceira = oferta && referenciaDaUrl(location.pathname, location.search).entrada;
   return <ContextoParceiro.Provider value={oferta}>
-    {oferta && referenciaDaUrl(location.pathname, location.search).entrada
-      ? <PaginaParceiro key={oferta.codigo} oferta={oferta} /> : children}
+    <Measurement partner={Boolean(paginaParceira)} />
+    {paginaParceira ? <PaginaParceiro key={oferta.codigo} oferta={oferta} /> : children}
   </ContextoParceiro.Provider>;
 }

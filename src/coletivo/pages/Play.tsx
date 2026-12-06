@@ -161,7 +161,12 @@ export function Play() {
       }
     }
 
+    function iniciouVideo() {
+      document.dispatchEvent(new CustomEvent('ct-wistia', { detail: { stage: 'start', id: wistiaId } }));
+    }
+
     function terminouVideo() {
+      document.dispatchEvent(new CustomEvent('ct-wistia', { detail: { stage: 'complete', id: wistiaId } }));
       setMostrarBotao(
         true
       );
@@ -214,6 +219,7 @@ export function Play() {
           terminouVideo
         );
 
+        api.bind('play', iniciouVideo);
         verificarTempo();
 
         /*
@@ -319,6 +325,7 @@ export function Play() {
         true;
 
       if (api) {
+        api.unbind('play', iniciouVideo);
         api.unbind(
           'secondchange',
           verificarTempo
@@ -452,6 +459,7 @@ export function Play() {
             <button
               type="button"
               onClick={irParaOSite}
+              data-cta="video_promocional_overlay_site"
               className="pointer-events-auto flex animate-pulse items-center gap-3.5 rounded-full bg-blue-600 px-[2.1rem] py-[1.05rem] text-[1.35rem]/[2.1rem] font-bold text-white shadow-2xl transition hover:scale-105 hover:bg-blue-700"
             >
               <PlayIcon

@@ -15,7 +15,7 @@ export function AffiliateCall() {
       </p>
 
       <Link
-        to={linkOrigemVisual("/seja-afiliado", "home")}
+        data-cta="home_bloco_colaborador" to={linkOrigemVisual("/seja-afiliado", "home")}
         className="inline-block bg-white text-green-600 px-14 py-6 rounded-full
                    text-xl md:text-2xl font-black shadow-2xl
                    transition hover:scale-105 active:scale-95"

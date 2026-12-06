@@ -83,7 +83,7 @@ export default function VideoSection() {
             {!somAtivado && (
               <button
                 type="button"
-                onClick={() =>
+                data-cta="coletivo_video_reproduzir" onClick={() =>
                   setSomAtivado(true)
                 }
                 className="video-sound-button absolute left-1/2 top-1/2 z-20 flex -translate-x-1/2 -translate-y-1/2 items-center gap-3 border text-white backdrop-blur"

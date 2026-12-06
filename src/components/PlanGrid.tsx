@@ -10,14 +10,14 @@ export function PlanGrid() {
   const linkFormulario = comOrigemVisual(linkBase, 'home');
 
   return (
-    <section className="space-y-8 py-10">
+    <section data-measurement-offer className="space-y-8 py-10">
       <h2 className="text-center text-xl font-black uppercase tracking-tight text-gray-900">
         Escolha o seu plano agora
       </h2>
 
       <div className="mx-auto flex max-w-2xl flex-col justify-center gap-6 px-6 md:flex-row">
         <a
-          href={linkFormulario}
+          data-cta="home_grade_contratar_individual" href={linkFormulario}
           className="flex w-full flex-col items-center justify-center rounded-3xl border-b-4 border-green-700 bg-[#22C55E] px-8 py-6 text-white shadow-[0_10px_20px_rgba(0,0,0,0.2)] transition-all hover:scale-105 hover:bg-[#16a34a] md:w-1/2"
         >
           <span className="text-xs font-bold uppercase tracking-widest opacity-90">
@@ -38,7 +38,7 @@ export function PlanGrid() {
         </a>
 
         <a
-          href={linkFormulario}
+          data-cta="home_grade_contratar_familiar" href={linkFormulario}
           className="flex w-full flex-col items-center justify-center rounded-3xl border-b-4 border-gray-200 bg-white px-8 py-6 text-[#22C55E] shadow-[0_10px_20px_rgba(0,0,0,0.2)] transition-all hover:scale-105 hover:bg-gray-100 md:w-1/2"
         >
           <span className="text-xs font-bold uppercase tracking-widest">

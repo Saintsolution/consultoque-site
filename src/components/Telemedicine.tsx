@@ -26,7 +26,7 @@ export function Telemedicine() {
           </div>
 
           <a 
-            href="#precos" // Ajuste conforme o ID da sua grade de preços
+            data-cta="home_telemedicina_ver_planos" href="#precos" // Ajuste conforme o ID da sua grade de preços
             className="group mt-8 bg-white text-blue-600 px-8 py-4 rounded-full text-lg font-bold hover:bg-cyan-50 transition-all shadow-lg inline-flex items-center gap-2"
           >
             Conheça os Planos

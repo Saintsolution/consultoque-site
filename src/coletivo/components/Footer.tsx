@@ -46,7 +46,7 @@ export default function Footer() {
 
             <div className="mt-5 flex items-center gap-3">
               <a
-                href="https://instagram.com/consultoque"
+                data-cta="coletivo_rodape_instagram" href="https://instagram.com/consultoque"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram da CONSULTOQUE"
@@ -56,7 +56,7 @@ export default function Footer() {
               </a>
 
               <a
-                href="https://www.tiktok.com/@consultoquereal"
+                data-cta="coletivo_rodape_tiktok" href="https://www.tiktok.com/@consultoquereal"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="TikTok da CONSULTOQUE"
@@ -66,7 +66,7 @@ export default function Footer() {
               </a>
 
               <a
-                href="mailto:consultoque@gmail.com"
+                data-cta="coletivo_rodape_email_social" href="mailto:consultoque@gmail.com"
                 aria-label="E-mail da CONSULTOQUE"
                 className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 transition-colors hover:bg-gradient-to-br hover:from-mint-500 hover:to-brand-500"
               >
@@ -93,7 +93,7 @@ export default function Footer() {
 
               <li>
                 <Link
-                  to="/coletivo#beneficios"
+                  data-cta="coletivo_rodape_telemedicina" to="/coletivo#beneficios"
                   className="text-white/75 transition-colors hover:text-mint-400"
                 >
                   Telemedicina
@@ -102,7 +102,7 @@ export default function Footer() {
 
               <li>
                 <Link
-                  to="/coletivo#planos"
+                  data-cta="coletivo_rodape_planos" to="/coletivo#planos"
                   className="text-white/75 transition-colors hover:text-mint-400"
                 >
                   Planos
@@ -111,7 +111,7 @@ export default function Footer() {
 
               <li>
                 <Link
-                  to="/formcoletivo"
+                  data-cta="coletivo_rodape_inscricao" to="/formcoletivo"
                   className="text-white/75 transition-colors hover:text-mint-400"
                 >
                   Inscrição Coletiva
@@ -120,7 +120,7 @@ export default function Footer() {
 
               <li>
                 <Link
-                  to={linkOrigemVisual("/seja-colaborador", "coletivo")}
+                  data-cta="coletivo_rodape_colaborador" to={linkOrigemVisual("/seja-colaborador", "coletivo")}
                   className="inline-flex items-center gap-2 font-semibold text-mint-400 transition-colors hover:text-mint-300"
                 >
                   <UserPlus className="h-4 w-4" />
@@ -155,7 +155,7 @@ export default function Footer() {
               <li className="flex items-center gap-2 pt-1">
                 <MessageCircle className="h-4 w-4 shrink-0 text-green-400" />
                 <a
-                  href="https://wa.me/5521996777555"
+                  data-cta="coletivo_rodape_whatsapp" href="https://wa.me/5521996777555"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="transition-colors hover:text-mint-400 font-semibold"
@@ -167,7 +167,7 @@ export default function Footer() {
               <li className="flex items-center gap-2">
                 <Mail className="h-4 w-4 shrink-0 text-mint-400" />
                 <a
-                  href="mailto:consultoque@gmail.com"
+                  data-cta="coletivo_rodape_email" href="mailto:consultoque@gmail.com"
                   className="transition-colors hover:text-mint-400"
                 >
                   consultoque@gmail.com

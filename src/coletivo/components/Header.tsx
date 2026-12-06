@@ -82,6 +82,7 @@ export default function Header() {
             {navLinks.map(
               (link) => (
                 <Link
+                  data-cta={link.href === '/formcoletivo' ? 'coletivo_menu_desktop_inscricao' : link.href === '/coletivo#planos' ? 'coletivo_menu_desktop_planos' : link.href === '/coletivo#beneficios' ? 'coletivo_menu_desktop_telemedicina' : undefined}
                   key={
                     link.href
                   }
@@ -141,6 +142,7 @@ export default function Header() {
             {navLinks.map(
               (link) => (
                 <Link
+                  data-cta={link.href === '/formcoletivo' ? 'coletivo_menu_mobile_inscricao' : link.href === '/coletivo#planos' ? 'coletivo_menu_mobile_planos' : link.href === '/coletivo#beneficios' ? 'coletivo_menu_mobile_telemedicina' : undefined}
                   key={
                     link.href
                   }

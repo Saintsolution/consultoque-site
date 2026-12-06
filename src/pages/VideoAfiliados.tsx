@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Play as PlayIcon } from "lucide-react";
 
-type VideoAfiliadoApi = { bind: (evento: string, callback: () => void) => void; play: () => void };
+type VideoAfiliadoApi = { bind: (evento: string, callback: () => void) => void; unbind?: (evento: string, callback: () => void) => void; play: () => void };
 
 declare global {
   interface Window {
@@ -21,6 +21,17 @@ export function VideoAfiliados() {
     document.body.style.backgroundColor = "black";
     document.body.style.overflowY = "auto"; 
 
+    let player: VideoAfiliadoApi | undefined;
+    let closed = false;
+    const start = () => {
+      if (!closed) document.dispatchEvent(new CustomEvent('ct-wistia', { detail: { stage: 'start', id: wistiaId } }));
+    };
+    const complete = () => {
+      if (closed) return;
+      setShowButton(true);
+      document.dispatchEvent(new CustomEvent('ct-wistia', { detail: { stage: 'complete', id: wistiaId } }));
+    };
+
     window._wq = window._wq || [];
     window._wq.push({
       id: wistiaId,
@@ -29,10 +40,11 @@ export function VideoAfiliados() {
         playerColor: "2566af",
       },
       onReady: (video: VideoAfiliadoApi) => {
+        if (closed) return;
+        player = video;
         setVideoReady(true);
-        video.bind("end", () => {
-          setShowButton(true);
-        });
+        video.bind("play", start);
+        video.bind("end", complete);
         video.play();
       },
     });
@@ -48,6 +60,9 @@ export function VideoAfiliados() {
     document.body.appendChild(script2);
 
     return () => {
+      closed = true;
+      player?.unbind?.('play', start);
+      player?.unbind?.('end', complete);
       document.documentElement.style.backgroundColor = "";
       document.body.style.backgroundColor = "";
       if (document.body.contains(script1)) document.body.removeChild(script1);
@@ -83,7 +98,7 @@ export function VideoAfiliados() {
         {showButton && (
           <div className="absolute inset-0 flex items-center justify-center bg-black/20 z-50">
             <button
-              onClick={goToAffiliate}
+              data-cta="video_afiliados_overlay_cadastro" onClick={goToAffiliate}
               className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-full text-xl md:text-2xl font-bold flex items-center gap-3 shadow-2xl animate-bounce"
             >
               <PlayIcon fill="white" /> QUERO SER AFILIADO

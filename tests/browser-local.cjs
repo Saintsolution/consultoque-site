@@ -15,7 +15,7 @@ let browser;
   if(url.hostname==='n8n.saintsolution.com.br') {
    const body=route.request().postDataJSON();requests.push({url:url.pathname,body,headers:route.request().headers()});
    let data={}; let status=200;
-   if(url.pathname.endsWith('resolver-referencia-publica')) data={encontrado:true,cod_colab:'0042'};
+   if(url.pathname.endsWith('resolver-referencia-publica')) data={encontrado:true,cod_colab:body.cod_colab || '0042'};
    else if(url.pathname.endsWith('validar-cpf-cadastro')) data={sucesso:true,cpf_validado:true,maior_idade:true,cpf:body.cpf,nome:'PESSOA SINTETICA',nascimento:'02/01/1990',consulta_id:'mock-cpf',origem:body.origem};
    else if(url.pathname.endsWith('coletivo-empresarial')) data={status:'sucesso',url_pagamento:'https://example.invalid/boleto-simulado',message:'SIMULADO',email:'teste@example.invalid'};
    else if(url.pathname.endsWith('associado-login')) data={sucesso:true,autenticado:true,token_sessao:'token-sintetico',cpf_assoc:body.cpf_assoc};
@@ -33,7 +33,7 @@ let browser;
   return route.abort();
  });
  const page=await context.newPage();page.setDefaultTimeout(15000);page.on('pageerror',e=>errors.push(String(e)));
- await page.goto(base+'/');await page.getByText('ATENDEMOS EMPRESAS E PLANOS COLETIVOS',{exact:true}).waitFor();
+ await page.goto(base+'/');await page.getByRole('button',{name:'Recusar opcionais'}).click();await page.getByText('ATENDEMOS EMPRESAS E PLANOS COLETIVOS',{exact:true}).waitFor();
  await page.screenshot({path:path.join(artifacts,'consultoque-home.png'),fullPage:true});
  await page.getByRole('link',{name:'SAIBA MAIS',exact:true}).click();await page.waitForURL('**/coletivo');
  await page.screenshot({path:path.join(artifacts,'consultoque-coletivo.png'),fullPage:true});

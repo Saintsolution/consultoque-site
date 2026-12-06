@@ -33,7 +33,7 @@ export function PaginaParceiro({ oferta }: { oferta: OfertaParceiro }) {
         <div className="mx-auto max-w-6xl px-5 py-3">
           <button type="button" aria-expanded={menu} aria-controls="timeweb-menu" onClick={() => setMenu(!menu)} aria-label={menu ? 'Fechar menu' : 'Abrir menu'} className="flex items-center gap-2 font-bold md:hidden">{menu ? <X /> : <Menu />} Menu</button>
           <div id="timeweb-menu" className={`${menu ? 'flex' : 'hidden'} flex-col gap-5 pt-4 text-sm font-bold md:flex md:flex-row md:justify-center md:gap-8 md:pt-0`}>
-            {[['Benefícios', '#benefits'], ['Nossos planos', '#planos'], ['Área do Associado', '/associado'], ['Área do Colaborador', '/colaborador'], ['Área Administrativa', '/admin']].map(([label, href]) => <a key={label} href={['/associado', '/colaborador'].includes(href) ? linkOrigemVisual(href, origem) : href} onClick={() => setMenu(false)} className="rounded py-1 hover:underline">{label}</a>)}
+            {[['Benefícios', '#benefits'], ['Nossos planos', '#planos'], ['Área do Associado', '/associado'], ['Área do Colaborador', '/colaborador'], ['Área Administrativa', '/admin']].map(([label, href]) => <a key={label} data-cta={href === "#planos" ? "parceiro_menu_planos" : undefined} href={['/associado', '/colaborador'].includes(href) ? linkOrigemVisual(href, origem) : href} onClick={() => setMenu(false)} className="rounded py-1 hover:underline">{label}</a>)}
           </div>
         </div>
       </nav>
@@ -49,7 +49,7 @@ export function PaginaParceiro({ oferta }: { oferta: OfertaParceiro }) {
               <p className="mt-7 text-sm text-slate-500">De <del>R$ {plan.old},00</del> por</p><p className="mt-1 flex items-baseline gap-1"><span className="text-lg font-bold text-green-700">R$</span><span className="text-6xl font-black tracking-tight text-green-700">{plan.price}</span><span className="text-slate-500">/mês</span></p>
               <p className="mt-4 rounded-xl bg-green-50 p-3 text-sm font-semibold text-green-800">Com {BULK_THRESHOLD} ou mais titulares no mesmo contrato: R$ {plan.bulk},00 por titular/mês.</p>
               <ul className="my-7 space-y-3 text-sm text-slate-600">{['Clínico geral 24 horas', 'Especialidades com agendamento', 'Clube de vantagens'].map(item => <li key={item} className="flex items-center gap-2"><CheckCircle2 size={17} className="shrink-0 text-green-600" />{item}</li>)}</ul>
-              <button type="button" onClick={() => oferta ? navigate(comOrigemVisual(`/contratar?oferta=${oferta.apelido}&ref=${oferta.codigo}`, origem)) : setSelection(plan.name)} className="flex w-full items-center justify-center gap-2 rounded-xl bg-green-600 px-5 py-4 font-bold text-white hover:bg-green-700">Quero o plano {plan.name.toLowerCase()} <ArrowRight size={18} /></button>
+              <button type="button" data-cta={plan.name === "Individual" ? "parceiro_hero_contratar_individual" : "parceiro_hero_contratar_familiar"} onClick={() => oferta ? navigate(comOrigemVisual(`/contratar?oferta=${oferta.apelido}&ref=${oferta.codigo}`, origem)) : setSelection(plan.name)} className="flex w-full items-center justify-center gap-2 rounded-xl bg-green-600 px-5 py-4 font-bold text-white hover:bg-green-700">Quero o plano {plan.name.toLowerCase()} <ArrowRight size={18} /></button>
             </article>)}
           </div>
           <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-blue-100">Telemedicina e benefícios para o seu dia a dia, com condições especiais da parceria {identidade.nome} e ConsulToque.</p>
@@ -65,14 +65,14 @@ export function PaginaParceiro({ oferta }: { oferta: OfertaParceiro }) {
       <section className="timeweb-plans px-6 py-16">
         <div className="mx-auto max-w-4xl">
           <div className="text-center"><p className="text-xs font-bold uppercase tracking-widest text-green-700">Condição especial da parceria</p><h2 className="mt-3 text-3xl font-black text-blue-950 sm:text-4xl">Seu cuidado começa aqui</h2><p className="mt-4 text-slate-600">Individual ou familiar. Condição especial desde a primeira inscrição.</p></div>
-          <button type="button" onClick={() => navigate(comOrigemVisual(`/contratar?oferta=${oferta.apelido}&ref=${oferta.codigo}`, origem))} className="mx-auto mt-8 flex items-center justify-center gap-2 rounded-xl bg-green-600 px-7 py-4 font-bold text-white shadow-lg hover:bg-green-700">Associe-se agora <ArrowRight size={20} /></button>
+          <button type="button" data-cta="parceiro_final_contratar" onClick={() => navigate(comOrigemVisual(`/contratar?oferta=${oferta.apelido}&ref=${oferta.codigo}`, origem))} className="mx-auto mt-8 flex items-center justify-center gap-2 rounded-xl bg-green-600 px-7 py-4 font-bold text-white shadow-lg hover:bg-green-700">Associe-se agora <ArrowRight size={20} /></button>
           <p className="mt-5 text-center text-xs leading-relaxed text-slate-500">Você pode combinar planos individuais e familiares no mesmo contrato. Cada plano familiar conta como um titular; dependentes não aumentam a contagem. A oferta e a contratação especial dependem de validação no servidor. Consulte as condições e o Termo de Adesão.</p>
         </div>
       </section>
       <div className="mx-auto max-w-5xl px-6 py-10"><LegalCompliance /></div>
       <section className="timeweb-recruit px-6 py-16 text-center text-white">
         <p className="text-xs font-bold uppercase tracking-widest text-green-100">Faça parte da nossa equipe</p><h2 className="mx-auto mt-4 max-w-3xl text-3xl font-black sm:text-4xl">Indique a ConsulToque e construa sua rede</h2><p className="mx-auto mt-5 max-w-2xl text-lg text-green-50">Conheça como ser colaborador e acompanhar suas indicações, sua rede e suas comissões.</p>
-        <a href={linkOrigemVisual(`/seja-afiliado?ref=${oferta.codigo}`, origem)} className="mt-8 inline-flex items-center gap-2 rounded-xl bg-white px-7 py-4 font-bold text-green-800 shadow-lg">Quero ser colaborador <ArrowRight size={18} /></a>
+        <a data-cta="parceiro_bloco_colaborador" href={linkOrigemVisual(`/seja-afiliado?ref=${oferta.codigo}`, origem)} className="mt-8 inline-flex items-center gap-2 rounded-xl bg-white px-7 py-4 font-bold text-green-800 shadow-lg">Quero ser colaborador <ArrowRight size={18} /></a>
       </section>
     </main>
     <footer className="bg-blue-950 px-6 py-9 text-center text-sm text-blue-100"><p className="font-bold text-white">{identidade.nome} · Uma parceria com ConsulToque</p><div className="mt-4 flex flex-wrap justify-center gap-6"><a href="/termos" className="underline">Termos de Adesão</a><a href="/privacidade" className="underline">Privacidade</a><a href="/" className="underline">Site ConsulToque</a></div></footer>

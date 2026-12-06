@@ -141,7 +141,7 @@ export default function Hero() {
             }}
           >
             <Link
-              to={comOrigemVisual('/formcoletivo', 'coletivo')}
+              data-cta="coletivo_hero_contratar" to={comOrigemVisual('/formcoletivo', 'coletivo')}
               className="hero-main-button group inline-flex items-center justify-center gap-4 border text-xl font-black text-white"
             >
               Montar meu plano

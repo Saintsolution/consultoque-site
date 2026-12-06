@@ -78,7 +78,7 @@ function resposta(data, status = 200) {
     await form();
     assert.equal(new URL(page.url()).searchParams.get('origem_visual'), 'parceiro:adesaodigital');
     assert.equal(await page.getByRole('link', { name: 'Voltar ao início', exact: true }).getAttribute('href'), '/adesaodigital');
-    assert.match(await page.getByText(/indicação 0002 · planos/).innerText(), /R\$ 30\/R\$ 60/);
+    assert.match(await page.getByText(/indicação 0002 · planos/).innerText(), /R\$ 30,00\/R\$ 60,00/);
 
     await page.getByRole('link', { name: 'Voltar ao início', exact: true }).click();
     await page.getByRole('button', { name: 'Quero o plano individual', exact: true }).waitFor();
@@ -87,7 +87,7 @@ function resposta(data, status = 200) {
 
     await page.goto(base + '/contratar?ref=0002');
     await form();
-    assert.match(await page.getByText(/indicação 0002 · planos/).innerText(), /R\$ 30\/R\$ 60/);
+    assert.match(await page.getByText(/indicação 0002 · planos/).innerText(), /R\$ 30,00\/R\$ 60,00/);
 
     await page.goto(base + '/novo-parceiro');
     await page.getByRole('button', { name: 'Quero o plano individual', exact: true }).waitFor();

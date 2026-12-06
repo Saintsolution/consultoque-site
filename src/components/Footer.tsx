@@ -51,7 +51,7 @@ export function Footer() {
             <ul className="space-y-2 text-sm">
               <li>
                 <a
-                  href="/#hero"
+                  data-cta="home_rodape_telemedicina" href="/#hero"
                   className="hover:text-blue-400 transition-colors"
                 >
                   Telemedicina
@@ -60,7 +60,7 @@ export function Footer() {
 
               <li>
                 <a
-                  href="/#club-benefits"
+                  data-cta="home_rodape_vantagens" href="/#club-benefits"
                   className="hover:text-blue-400 transition-colors"
                 >
                   Vantagens
@@ -69,7 +69,7 @@ export function Footer() {
 
               <li>
                 <Link
-                  to={linkOrigemVisual("/seja-afiliado", "home")}
+                  data-cta="home_rodape_colaborador" to={linkOrigemVisual("/seja-afiliado", "home")}
                   className="hover:text-blue-400 transition-colors font-bold text-blue-300"
                 >
                   Quero ser Colaborador
@@ -87,7 +87,7 @@ export function Footer() {
             <ul className="space-y-2 text-sm">
               <li>
                 <a
-                  href="/#benefits"
+                  data-cta="home_rodape_como_funciona" href="/#benefits"
                   className="hover:text-blue-400 transition-colors"
                 >
                   Como Funciona
@@ -170,7 +170,7 @@ export function Footer() {
                 <MessageCircle className="w-4 h-4 text-green-400 shrink-0" />
 
                 <a
-                  href="https://wa.me/5521996777555"
+                  data-cta="home_rodape_whatsapp" href="https://wa.me/5521996777555"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:text-white transition-colors"
@@ -183,7 +183,7 @@ export function Footer() {
                 <Mail className="w-4 h-4 text-blue-400 shrink-0" />
 
                 <a
-                  href="mailto:consultoque@gmail.com"
+                  data-cta="home_rodape_email" href="mailto:consultoque@gmail.com"
                   className="hover:text-white transition-colors break-all"
                 >
                   consultoque@gmail.com
@@ -269,7 +269,7 @@ export function Footer() {
 
           <div className="flex gap-4">
             <a
-              href="https://instagram.com/consultoque"
+              data-cta="home_rodape_instagram" href="https://instagram.com/consultoque"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Instagram da ConsulToque"
@@ -279,7 +279,7 @@ export function Footer() {
             </a>
 
             <a
-              href="https://www.tiktok.com/@consultoquereal"
+              data-cta="home_rodape_tiktok" href="https://www.tiktok.com/@consultoquereal"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="TikTok da ConsulToque"

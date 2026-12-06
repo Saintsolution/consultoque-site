@@ -344,7 +344,7 @@ export default function Pricing() {
             {/* Botão único */}
             <div className="mt-9 flex justify-center">
               <Link
-                to={comOrigemVisual('/formcoletivo', 'coletivo')}
+                data-cta="coletivo_precos_contratar" to={comOrigemVisual('/formcoletivo', 'coletivo')}
                 className="pricing-main-button group inline-flex items-center justify-center gap-3 text-lg font-black text-white"
               >
                 Monte seu plano
