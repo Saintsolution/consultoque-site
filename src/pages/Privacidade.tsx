@@ -7,6 +7,7 @@ export function Privacidade() {
       <HeaderVisual />
       <main className="max-w-4xl mx-auto px-4 py-20">
         <h1 className="text-3xl font-black mb-8">Política de Privacidade</h1>
+        <div id="preferencias-privacidade" className="mb-8" />
         <div className="prose prose-blue max-w-none space-y-6">
           <p>A <strong>CONSULTOQUE (SESSP)</strong> valoriza a sua privacidade. Esta política descreve como tratamos seus dados.</p>
           
@@ -17,7 +18,7 @@ export function Privacidade() {
           <p>A Consultoque não armazena prontuários médicos. Toda a parte clínica é operada pela <strong>Click Life Saúde</strong>, que garante o sigilo médico conforme a Lei Federal nº 13.989/2020.</p>
 
           <h2 className="text-xl font-bold">3. Uso para Marketing</h2>
-          <p>Nas páginas comerciais públicas, você pode autorizar ou recusar a análise de navegação em “Preferências de privacidade”. Você pode alterar sua escolha pelo mesmo controle ou nesta página. A escolha é guardada por até 180 dias.</p>
+          <p>Nesta página, você pode autorizar ou recusar a análise de navegação e alterar sua escolha a qualquer momento. A escolha é guardada por até 180 dias.</p>
           <p>Com sua autorização, Google Tag Manager e Google Analytics registram visitas, campanhas e interações comerciais. Os eventos usam identificadores fixos de páginas, ofertas e botões. CPF, e-mail, telefone, informações médicas, dados dos formulários e códigos de indicação ficam fora da medição. A publicidade permanece desativada.</p>
           <p>Os vídeos externos Wistia e o componente Hotmart já presentes no site ainda não são controlados por essas preferências e podem realizar conexões com seus fornecedores. Seu funcionamento será analisado separadamente. As preferências de medição não alteram os mecanismos de acesso, contratação ou indicação de colaboradores.</p>
 

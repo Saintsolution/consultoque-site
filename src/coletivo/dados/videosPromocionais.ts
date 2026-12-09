@@ -17,14 +17,14 @@ export const videosPromocionais: Record<string, VideoConfig> = {
     wistiaId: 'wofkfzdgu3',
     formato: 'vertical',
     aspectRatio: '0.5642633228840125',
-    miniatura: { url: 'https://fast.wistia.com/embed/medias/wofkfzdgu3/swatch' },
+    miniatura: { arquivo: '3e20ba51c2bd302fe9c918ecfa7e5fe7d62b53ee', largura: 1080, altura: 1914 },
   },
   'kaike-samba-gurilandia': {
     titulo: 'Kaike Samba Gurilândia',
     wistiaId: '5u0jcv3ysl',
     formato: 'vertical',
     aspectRatio: '0.5642633228840125',
-    miniatura: { url: 'https://fast.wistia.com/embed/medias/5u0jcv3ysl/swatch' },
+    miniatura: { arquivo: '66f70eb88922624df966bc0089a29171aa7d51ac', largura: 1080, altura: 1914 },
   },
   'crianca-noite': {
     titulo: 'Criança durante a noite',

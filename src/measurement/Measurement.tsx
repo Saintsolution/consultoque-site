@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { createPortal } from 'react-dom';
+import { useLocation } from 'react-router-dom';
 import { CONSENT_KEY, createMeasurement, type Store } from './core';
 import { CTAS, WHATSAPP_MESSAGES, publicPage, videoFor, type CtaId } from './catalog';
 import { allowPartnerPath, clearGoogleCookies, googleEvent, googleLoaded, stopGoogle } from './google';
@@ -40,8 +41,12 @@ function PublicMeasurement({ partner, location, page }: {
   const videoId = videoFor(pathname);
   const pageKey = page ? `${page}:${videoId ?? ''}` : '';
   const [consent, setConsent] = useState(measurement.consent);
-  const [open, setOpen] = useState(false);
+  const [preferencesTarget, setPreferencesTarget] = useState<HTMLElement | null>(null);
   const [analytics, setAnalytics] = useState(consent?.analytics ?? false);
+
+  useEffect(() => {
+    setPreferencesTarget(pathname === '/privacidade' ? document.getElementById('preferencias-privacidade') : null);
+  }, [pathname]);
 
   useEffect(() => {
     if (!page) return;
@@ -163,21 +168,18 @@ function PublicMeasurement({ partner, location, page }: {
     if (!allowed) clearGoogleCookies();
     setConsent(measurement.consent());
     setAnalytics(allowed);
-    setOpen(false);
     checkRevocation();
   }
 
-  if (consent && !open) return <button type="button" onClick={() => setOpen(true)} className="fixed bottom-3 left-3 z-50 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 shadow">Preferências de privacidade</button>;
-  return <section role="region" aria-label="Preferências de privacidade" className="fixed inset-x-3 bottom-3 z-50 mx-auto max-h-[85vh] max-w-xl overflow-auto rounded-xl border border-slate-300 bg-white p-5 text-slate-900 shadow-xl">
+  if (!preferencesTarget || pathname !== '/privacidade') return null;
+  return createPortal(<section role="region" aria-label="Preferências de privacidade" className="rounded-xl border border-slate-300 bg-slate-50 p-5 text-slate-900">
     <h2 className="text-lg font-bold">Sua privacidade</h2>
     <p className="mt-2 text-sm">Com sua autorização, usamos Google Analytics para medir a navegação e interações nas páginas comerciais públicas. Você pode recusar ou retirar a autorização a qualquer momento.</p>
     <label className="mt-4 flex items-start gap-3"><input type="checkbox" checked={analytics} onChange={e => setAnalytics(e.target.checked)} className="mt-1" /><span><strong>Análise de navegação</strong><span className="block text-sm">Campanhas e interações comerciais, sem dados dos formulários.</span></span></label>
-    <Link to="/privacidade" className="mt-3 inline-block text-sm text-blue-700 underline">Política de Privacidade</Link>
     <div className="mt-4 flex flex-wrap gap-2">
       <button type="button" onClick={() => save(false)} className="rounded-lg border border-slate-500 px-4 py-2 font-semibold">Recusar opcionais</button>
       <button type="button" onClick={() => save(analytics)} className="rounded-lg border border-blue-700 px-4 py-2 font-semibold text-blue-800">Salvar escolhas</button>
       <button type="button" onClick={() => save(true)} className="rounded-lg border border-slate-500 px-4 py-2 font-semibold">Aceitar análise</button>
-      {consent && <button type="button" onClick={() => { setAnalytics(consent.analytics); setOpen(false); }} className="rounded-lg px-3 py-2 underline">Fechar</button>}
     </div>
-  </section>;
+  </section>, preferencesTarget);
 }
