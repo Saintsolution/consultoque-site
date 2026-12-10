@@ -1,4 +1,5 @@
 import { CheckCircle2, HeartPulse, UserCircle, Target, Calendar } from 'lucide-react';
+import { WistiaPrivado } from './WistiaPrivado';
 
 export function Benefits({ showVideo = true }: { showVideo?: boolean }) {
   const especialidadesMedicas = [
@@ -13,12 +14,7 @@ export function Benefits({ showVideo = true }: { showVideo?: boolean }) {
         
         {/* VÍDEO WISTIA */}
         {showVideo && <div className="aspect-video w-full max-w-4xl mx-auto bg-black rounded-3xl overflow-hidden shadow-2xl border-4 border-white">
-          <iframe
-            src="https://fast.wistia.net/embed/iframe/6a7aa410u4?videoFoam=true"
-            title="Vídeo de Apresentação ConsulToque"
-            allow="autoplay; fullscreen"
-            className="w-full h-full"
-          ></iframe>
+          <WistiaPrivado id="6a7aa410u4" title="Vídeo de Apresentação ConsulToque" className="w-full h-full" />
         </div>}
 
         {/* TEXTO EXPLICATIVO GERAL (Redundância removida abaixo) */}

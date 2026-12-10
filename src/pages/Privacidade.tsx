@@ -20,7 +20,7 @@ export function Privacidade() {
           <h2 className="text-xl font-bold">3. Uso para Marketing</h2>
           <p>Nesta página, você pode autorizar ou recusar a análise de navegação e alterar sua escolha a qualquer momento. A escolha é guardada por até 180 dias.</p>
           <p>Com sua autorização, Google Tag Manager e Google Analytics registram visitas, campanhas e interações comerciais. Os eventos usam identificadores fixos de páginas, ofertas e botões. CPF, e-mail, telefone, informações médicas, dados dos formulários e códigos de indicação ficam fora da medição. A publicidade permanece desativada.</p>
-          <p>Os vídeos externos Wistia e o componente Hotmart já presentes no site ainda não são controlados por essas preferências e podem realizar conexões com seus fornecedores. Seu funcionamento será analisado separadamente. As preferências de medição não alteram os mecanismos de acesso, contratação ou indicação de colaboradores.</p>
+          <p>Os vídeos externos da Wistia usam o modo de privacidade do player, que limita a medição da Wistia a dados agregados e anônimos. O componente Hotmart permanece independente dessas preferências e pode realizar conexões com seu fornecedor. As preferências de medição não alteram os mecanismos de acesso, contratação ou indicação de colaboradores.</p>
 
           <h2 className="text-xl font-bold">4. Seus Direitos</h2>
           <p>Você pode solicitar a exclusão ou correção dos seus dados a qualquer momento através do e-mail <strong>consultoque@gmail.com</strong>.</p>

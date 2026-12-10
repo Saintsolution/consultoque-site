@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { CONSENT_KEY, createMeasurement, type Store } from './core';
+import { videosPromocionais } from '../coletivo/dados/videosPromocionais';
 import { CTAS, WHATSAPP_MESSAGES, publicPage, videoFor, type CtaId } from './catalog';
 import { allowPartnerPath, clearGoogleCookies, googleEvent, googleLoaded, stopGoogle } from './google';
 
@@ -28,6 +29,7 @@ function checkRevocation() {
 export function Measurement({ partner }: { partner: boolean }) {
   const location = useLocation();
   const pathname = location.pathname;
+  if (/^\/play(?:\/|$)/.test(pathname)) return null;
   const page = partner ? 'partner' : publicPage(pathname);
   return page || pathname === '/privacidade' ? <PublicMeasurement partner={partner} location={location} page={page} /> : null;
 }
@@ -38,7 +40,10 @@ function PublicMeasurement({ partner, location, page }: {
   page: ReturnType<typeof publicPage>;
 }) {
   const pathname = location.pathname;
-  const videoId = videoFor(pathname);
+  const params = new URLSearchParams(location.search);
+  const origins = params.getAll('ct_video');
+  const origin = origins.length === 1 && /^[a-z0-9]{10}$/.test(origins[0]) ? origins[0] : '';
+  const videoId = videoFor(pathname) || (page && Object.values(videosPromocionais).some(video => video.wistiaId === origin) ? origin : undefined);
   const pageKey = page ? `${page}:${videoId ?? ''}` : '';
   const [consent, setConsent] = useState(measurement.consent);
   const [preferencesTarget, setPreferencesTarget] = useState<HTMLElement | null>(null);
@@ -171,6 +176,15 @@ function PublicMeasurement({ partner, location, page }: {
     checkRevocation();
   }
 
+  if (page && !consent) return createPortal(<section role="region" aria-label="Preferências de privacidade" className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-[440px] rounded-md bg-[#123E70] p-2 text-xs text-white shadow-md">
+    <div className="flex flex-col gap-2">
+      <p>Utilizamos cookies para entender como nosso site é utilizado. <Link to="/privacidade" className="text-white underline underline-offset-2">Saiba mais.</Link></p>
+      <div className="flex gap-2">
+        <button type="button" onClick={() => save(false)} className="flex-1 rounded border border-white/70 bg-transparent px-2 py-1 text-xs font-medium text-white">Recusar opcionais</button>
+        <button type="button" onClick={() => save(true)} className="flex-1 rounded border border-white/70 bg-transparent px-2 py-1 text-xs font-medium text-white">Aceitar cookies</button>
+      </div>
+    </div>
+  </section>, document.body);
   if (!preferencesTarget || pathname !== '/privacidade') return null;
   return createPortal(<section role="region" aria-label="Preferências de privacidade" className="rounded-xl border border-slate-300 bg-slate-50 p-5 text-slate-900">
     <h2 className="text-lg font-bold">Sua privacidade</h2>

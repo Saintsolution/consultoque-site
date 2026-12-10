@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { WistiaPrivado } from '../../../components/WistiaPrivado';
 
 import {
   Sparkles,
@@ -10,10 +11,6 @@ export default function VideoSection() {
     somAtivado,
     setSomAtivado,
   ] = useState(false);
-
-  const videoUrl = somAtivado
-    ? 'https://fast.wistia.net/embed/iframe/6a7aa410u4?seo=false&videoFoam=true&autoPlay=true&muted=false&controlsVisibleOnLoad=false'
-    : 'https://fast.wistia.net/embed/iframe/6a7aa410u4?seo=false&videoFoam=true&autoPlay=true&muted=true&controlsVisibleOnLoad=false';
 
   return (
     <section
@@ -65,17 +62,15 @@ export default function VideoSection() {
                 '0 18px 45px rgba(15, 23, 42, 0.18)',
             }}
           >
-            <iframe
+            <WistiaPrivado
               key={
                 somAtivado
                   ? 'com-som'
                   : 'sem-som'
               }
-              src={videoUrl}
+              id="6a7aa410u4"
               title="Conheça a CONSULTOQUE"
-              allow="autoplay; fullscreen"
-              frameBorder="0"
-              scrolling="no"
+              options={`seo=false autoPlay=true muted=${!somAtivado} controlsVisibleOnLoad=false`}
               className="absolute inset-0 h-full w-full"
             />
 

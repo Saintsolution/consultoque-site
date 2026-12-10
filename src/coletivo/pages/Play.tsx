@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 
 import { videosPromocionais } from '../dados/videosPromocionais';
+import { armazenamentoReferencia } from '../../services/referencia';
 
 type WistiaVideoApi = {
   time: () => number;
@@ -362,8 +363,16 @@ export function Play() {
    * guardada no navegador.
    */
   function irParaOSite() {
-    window.location.href =
-      '/';
+    const origem = new URLSearchParams(window.location.search);
+    const destino = new URLSearchParams();
+    for (const nome of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term']) {
+      for (const valor of origem.getAll(nome)) destino.append(nome, valor);
+    }
+    const codigo = armazenamentoReferencia.ler();
+    if (codigo) destino.set('ref', codigo);
+    if (wistiaId) destino.set('ct_video', wistiaId);
+    const busca = destino.toString();
+    window.location.href = busca ? `/?${busca}` : '/';
   }
 
   /*

@@ -123,7 +123,17 @@
       content="ConsulToque — Consulta num toque"
     />
 
-    <script src="https://static.hotmart.com/checkout/widget.js"></script>
+    <script>
+      window._wq = window._wq || [];
+      window._wq.push(function (W) { W.consent(false); });
+      if (!/^\/play(?:\/|$)/.test(location.pathname)) {
+        document.write('<script src="https://static.hotmart.com/checkout/widget.js"><\/script>');
+      }
+      const wistiaPath = location.pathname.replace(/\/+$/, '') || '/';
+      if (['/', '/coletivo', '/seja-afiliado'].includes(wistiaPath)) {
+        document.write('<script async src="https://fast.wistia.com/assets/external/E-v1.js"><\/script>');
+      }
+    </script>
   </head>
 
   <body>

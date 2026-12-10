@@ -1,9 +1,10 @@
 import { retornoVisual, linkOrigemVisual } from '../app/origemVisual';
+import { WistiaPrivado } from '../components/WistiaPrivado';
 import type {
   MouseEvent,
 } from 'react';
 
-import {
+import { 
   Link,
 } from 'react-router-dom';
 
@@ -133,33 +134,15 @@ export function SejaAfiliado() {
 
           <div className="grid grid-cols-1 items-end gap-6 md:grid-cols-3">
             <div className="aspect-square w-full overflow-hidden rounded-xl border border-white/10 bg-black/20 shadow-lg">
-              <iframe
-                src="https://fast.wistia.net/embed/iframe/54eu0gg5vq?videoFoam=true"
-                title="Video 1"
-                allow="autoplay; fullscreen"
-                frameBorder="0"
-                className="h-full w-full"
-              />
+              <WistiaPrivado id="54eu0gg5vq" title="Vídeo 1" className="h-full w-full" />
             </div>
 
             <div className="mx-auto aspect-[9/16] w-full max-w-[300px] overflow-hidden rounded-xl border border-white/20 bg-black/20 shadow-2xl">
-              <iframe
-                src="https://fast.wistia.net/embed/iframe/c7gl82cath?videoFoam=true"
-                title="Video 2"
-                allow="autoplay; fullscreen"
-                frameBorder="0"
-                className="h-full w-full"
-              />
+              <WistiaPrivado id="c7gl82cath" title="Vídeo 2" className="h-full w-full" />
             </div>
 
             <div className="aspect-square w-full overflow-hidden rounded-xl border border-white/10 bg-black/20 shadow-lg">
-              <iframe
-                src="https://fast.wistia.net/embed/iframe/mxjr8nkqqe?videoFoam=true"
-                title="Video 3"
-                allow="autoplay; fullscreen"
-                frameBorder="0"
-                className="h-full w-full"
-              />
+              <WistiaPrivado id="mxjr8nkqqe" title="Vídeo 3" className="h-full w-full" />
             </div>
           </div>
         </div>
